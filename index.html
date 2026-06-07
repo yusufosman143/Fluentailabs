@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluent AI Labs — Çok Modlu Yapay Zeka Platformu</title>
+  <meta name="description" content="Fluent AI Labs: Profesyonel, Genç, Bütçe Dostu ve Yenilikçi modlarıyla her projenize özel AI analizi. API gerekmez, anında çalışır." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar" id="navbar" role="navigation" aria-label="Ana navigasyon">
+    <div class="nav-inner">
+      <a href="#" class="brand" aria-label="Fluent AI Labs">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#C9A84C"/><stop offset="100%" stop-color="#F0D080"/>
+              </linearGradient>
+            </defs>
+            <path d="M6 6 L18 3 L30 6 L30 20 Q30 30 18 33 Q6 30 6 20 Z" stroke="url(#logoGrad)" stroke-width="2" fill="rgba(201,168,76,0.08)"/>
+            <path d="M13 15 L18 12 L23 15" stroke="url(#logoGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M13 19 L23 19" stroke="url(#logoGrad)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M15 23 L21 23" stroke="url(#logoGrad)" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="brand-text">Fluent <span class="gold-text">AI Labs</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks" role="list">
+        <li><a href="#platform" class="nav-link">Platform</a></li>
+        <li><a href="#modes" class="nav-link">AI Modları</a></li>
+        <li><a href="#studio" class="nav-link">Stüdyo</a></li>
+        <li><a href="#pricing-calc" class="nav-link">Fiyatlandırma</a></li>
+        <li><a href="#compare" class="nav-link">Karşılaştır</a></li>
+      </ul>
+      <div class="nav-cta">
+        <button class="btn-nav-secondary" id="navDemoBtn">Demo</button>
+        <button class="btn-nav-primary" id="navStartBtn">Başla →</button>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menü" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <a href="#platform"     class="mobile-link" id="ml1">Platform</a>
+    <a href="#modes"        class="mobile-link" id="ml2">AI Modları</a>
+    <a href="#studio"       class="mobile-link" id="ml3">Stüdyo</a>
+    <a href="#pricing-calc" class="mobile-link" id="ml4">Fiyatlandırma</a>
+    <a href="#compare"      class="mobile-link" id="ml5">Karşılaştır</a>
+    <button class="btn-mobile-primary" id="mobileStartBtn">🚀 Stüdyoyu Aç</button>
+  </div>
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero" id="hero">
+    <div class="hero-wrap">
+      <div class="hero-pill">
+        <span class="pill-dot" aria-hidden="true"></span>
+        Yeni — 4 Farklı AI Bakış Açısı · API Gerekmez
+      </div>
+      <h1 class="hero-h1">
+        <span class="hero-line-1">Her Projeye</span>
+        <span class="hero-line-gold">Farklı Perspektif</span>
+        <span class="hero-line-2">Tek Platform</span>
+      </h1>
+      <p class="hero-sub">
+        <strong>Fluent AI Labs</strong> — Projenizi analiz eder, özgünlük skorunu hesaplar,
+        satılma ihtimalini değerlendirir ve tarayıcıda proje görseli üretir.
+        Tamamen API'sız, anlık.
+      </p>
+      <div class="hero-stats" role="list">
+        <div class="stat" role="listitem">
+          <strong class="stat-val" data-count="4">0</strong>
+          <span class="stat-lbl">AI Modu</span>
+        </div>
+        <div class="stat-sep" aria-hidden="true"></div>
+        <div class="stat" role="listitem">
+          <strong class="stat-val">5</strong>
+          <span class="stat-lbl">Skor Göstergesi</span>
+        </div>
+        <div class="stat-sep" aria-hidden="true"></div>
+        <div class="stat" role="listitem">
+          <strong class="stat-val" data-count="100">0</strong><span class="stat-unit">%</span>
+          <span class="stat-lbl">API'sız</span>
+        </div>
+        <div class="stat-sep" aria-hidden="true"></div>
+        <div class="stat" role="listitem">
+          <strong class="stat-val">⚡</strong>
+          <span class="stat-lbl">Anlık Görsel</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn-gold" id="heroStartBtn">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M9 2L11.5 7H16.5L12.5 10.5L14 15.5L9 12.5L4 15.5L5.5 10.5L1.5 7H6.5L9 2Z" fill="currentColor"/>
+          </svg>
+          AI Stüdyosunu Aç
+        </button>
+        <button class="btn-outline" id="heroModesBtn">Modları Keşfet</button>
+      </div>
+      <div class="hero-mode-preview" aria-label="AI mod önizlemeleri">
+        <button class="mode-preview-card" data-mode="professional" aria-label="Profesyonel modu dene">
+          <div class="mpc-icon" aria-hidden="true">🎯</div>
+          <span class="mpc-name">Profesyonel</span>
+        </button>
+        <button class="mode-preview-card" data-mode="young" aria-label="Genç modu dene">
+          <div class="mpc-icon" aria-hidden="true">🔥</div>
+          <span class="mpc-name">Genç</span>
+        </button>
+        <button class="mode-preview-card" data-mode="budget" aria-label="Bütçe dostu modu dene">
+          <div class="mpc-icon" aria-hidden="true">💡</div>
+          <span class="mpc-name">Bütçe Dostu</span>
+        </button>
+        <button class="mode-preview-card" data-mode="innovative" aria-label="Yenilikçi modu dene">
+          <div class="mpc-icon" aria-hidden="true">🚀</div>
+          <span class="mpc-name">Yenilikçi</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PLATFORM ═══ -->
+  <section class="platform" id="platform">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-tag">Nasıl Çalışır?</span>
+        <h2 class="sec-title">Tek Giriş, <span class="gold-text">Dört Bakış Açısı</span></h2>
+        <p class="sec-sub">Projenizi bir kez yazın — Fluent AI Labs onu dört farklı perspektiften analiz eder, skorlar ve görsel üretir.</p>
+      </div>
+      <div class="how-grid">
+        <div class="how-step reveal">
+          <div class="step-num" aria-hidden="true">01</div>
+          <div class="step-icon" aria-hidden="true">✍️</div>
+          <h3 class="step-title">Projenizi Tanıtın</h3>
+          <p class="step-desc">Girişim fikrinizi, iş planınızı veya sorunuzu stüdyoya yazın.</p>
+        </div>
+        <div class="how-arrow reveal" aria-hidden="true">→</div>
+        <div class="how-step reveal">
+          <div class="step-num" aria-hidden="true">02</div>
+          <div class="step-icon" aria-hidden="true">🎛️</div>
+          <h3 class="step-title">Mod Seçin</h3>
+          <p class="step-desc">Tek bir mod veya "Tümü" ile dört perspektifin karşılaştırmalı analizini alın.</p>
+        </div>
+        <div class="how-arrow reveal" aria-hidden="true">→</div>
+        <div class="how-step reveal">
+          <div class="step-num" aria-hidden="true">03</div>
+          <div class="step-icon" aria-hidden="true">📊</div>
+          <h3 class="step-title">Skor + Görsel + Rapor</h3>
+          <p class="step-desc">Özgünlük, satılma ihtimali, pazar ilgisi skorları ve tarayıcıda üretilen proje görseli.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ AI MODES ═══ -->
+  <section class="modes-section" id="modes">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-tag">4 AI Modu</span>
+        <h2 class="sec-title">Hangi Perspektif <span class="gold-text">Sizin İçin?</span></h2>
+        <p class="sec-sub">Her mod projenize farklı bir zihniyetle yaklaşır.</p>
+      </div>
+      <div class="modes-grid">
+        <div class="mode-card" data-mode="professional">
+          <div class="mode-card-top">
+            <div class="mode-emoji" aria-hidden="true">🎯</div>
+            <div class="mode-badge mode-badge-pro">Profesyonel</div>
+          </div>
+          <h3 class="mode-card-title">Kurumsal Derinlik</h3>
+          <p class="mode-card-desc">KPI odaklı, veriye dayalı ROI hesaplamaları ve risk matrisleri ile kurumsal analiz.</p>
+          <ul class="mode-traits" role="list">
+            <li>Finansal metrikler & ROI</li>
+            <li>Risk analizi matrisi</li>
+            <li>KPI belirleme</li>
+            <li>Kurumsal iletişim dili</li>
+          </ul>
+          <button class="mode-try-btn" data-set-mode="professional">Bu Modda Dene →</button>
+        </div>
+        <div class="mode-card" data-mode="young">
+          <div class="mode-card-top">
+            <div class="mode-emoji" aria-hidden="true">🔥</div>
+            <div class="mode-badge mode-badge-young">Genç</div>
+          </div>
+          <h3 class="mode-card-title">Enerjik & Direkt</h3>
+          <p class="mode-card-desc">Gen Z enerjisiyle, şişirme yok. Viral potansiyel ve sosyal medya stratejisi.</p>
+          <ul class="mode-traits" role="list">
+            <li>Viral potansiyel skoru</li>
+            <li>Sosyal medya stratejisi</li>
+            <li>Trend uyum analizi</li>
+            <li>Hızlı aksiyon planı</li>
+          </ul>
+          <button class="mode-try-btn" data-set-mode="young">Bu Modda Dene →</button>
+        </div>
+        <div class="mode-card" data-mode="budget">
+          <div class="mode-card-top">
+            <div class="mode-emoji" aria-hidden="true">💡</div>
+            <div class="mode-badge mode-badge-budget">Bütçe Dostu</div>
+          </div>
+          <h3 class="mode-card-title">Maksimum Değer</h3>
+          <p class="mode-card-desc">Sınırlı kaynakla maksimum etki. Ücretsiz araçlar ve bootstrapping stratejileri.</p>
+          <ul class="mode-traits" role="list">
+            <li>Ücretsiz araç önerileri</li>
+            <li>Minimum MVP maliyeti</li>
+            <li>Bootstrapping stratejisi</li>
+            <li>Kaynak optimizasyonu</li>
+          </ul>
+          <button class="mode-try-btn" data-set-mode="budget">Bu Modda Dene →</button>
+        </div>
+        <div class="mode-card mode-card-featured" data-mode="innovative">
+          <div class="mode-card-top">
+            <div class="mode-emoji" aria-hidden="true">🚀</div>
+            <div class="mode-badge mode-badge-innov">Yenilikçi</div>
+          </div>
+          <h3 class="mode-card-title">Sınırları Zorla</h3>
+          <p class="mode-card-desc">Disruptive thinking. Cutting-edge teknoloji ve moonshot senaryoları.</p>
+          <ul class="mode-traits" role="list">
+            <li>Disruption analizi</li>
+            <li>Emerging tech entegrasyonu</li>
+            <li>Moonshot senaryoları</li>
+            <li>10x büyüme stratejisi</li>
+          </ul>
+          <button class="mode-try-btn" data-set-mode="innovative">Bu Modda Dene →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ AI STUDIO ═══ -->
+  <section class="studio-section" id="studio">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-tag">Canlı AI Stüdyo</span>
+        <h2 class="sec-title">Projenizi <span class="gold-text">Şimdi Analiz Edin</span></h2>
+        <p class="sec-sub">API gerektirmez. Tamamen tarayıcıda çalışır.</p>
+      </div>
+
+      <div class="studio-layout">
+        <!-- ── LEFT: Input Panel ── -->
+        <div class="studio-input-panel">
+          <div class="panel-header">
+            <span class="panel-title">📝 Proje Girişi</span>
+            <button class="panel-clear" id="clearBtn" aria-label="Temizle">✕ Temizle</button>
+          </div>
+
+          <textarea
+            class="studio-textarea"
+            id="projectInput"
+            placeholder="Projenizi, iş fikrinizi veya sorunuzu buraya yazın...
+
+Örnek: 'Yerel zanaatkarları dijital dünyaya taşıyan bir e-ticaret platformu kurmak istiyorum. Hedef kitlem 25-45 yaş arası kalite bilinçli alıcılar. Başlangıç bütçem 50.000 TL.'"
+            rows="8"
+            aria-label="Proje açıklaması"
+            maxlength="1000"
+          ></textarea>
+
+          <div class="char-counter" id="charCounter" aria-live="polite">0 / 1000 karakter</div>
+
+          <div class="mode-selector" role="group" aria-label="AI modu seçimi">
+            <span class="mode-sel-label">AI Modu:</span>
+            <div class="mode-pills">
+              <button class="mode-pill active" data-mode="all" aria-pressed="true">✨ Tümü</button>
+              <button class="mode-pill" data-mode="professional" aria-pressed="false">🎯 Profesyonel</button>
+              <button class="mode-pill" data-mode="young" aria-pressed="false">🔥 Genç</button>
+              <button class="mode-pill" data-mode="budget" aria-pressed="false">💡 Bütçe Dostu</button>
+              <button class="mode-pill" data-mode="innovative" aria-pressed="false">🚀 Yenilikçi</button>
+            </div>
+          </div>
+
+          <button class="btn-analyze" id="analyzeBtn" aria-label="Analizi başlat">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 2L12 7H17L13 10.5L14.5 15.5L10 13L5.5 15.5L7 10.5L3 7H8L10 2Z" fill="currentColor"/>
+            </svg>
+            Analizi Başlat
+          </button>
+
+          <div class="example-prompts">
+            <span class="examples-label">Hızlı Örnekler:</span>
+            <div class="examples-list">
+              <button class="example-chip" data-example="ecommerce">E-Ticaret</button>
+              <button class="example-chip" data-example="saas">SaaS Ürünü</button>
+              <button class="example-chip" data-example="social">Sosyal Uygulama</button>
+              <button class="example-chip" data-example="edu">EdTech</button>
+              <button class="example-chip" data-example="health">Sağlık</button>
+              <button class="example-chip" data-example="food">Yemek</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── RIGHT: Output Panel ── -->
+        <div class="studio-output-panel" id="outputPanel">
+
+          <!-- IDLE -->
+          <div class="output-idle" id="outputIdle">
+            <div class="idle-icon" aria-hidden="true">
+              <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+                <defs>
+                  <linearGradient id="idleGrad" x1="0" y1="0" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#C9A84C"/><stop offset="100%" stop-color="#1a3a6e"/>
+                  </linearGradient>
+                </defs>
+                <path d="M14 14 L36 8 L58 14 L58 42 Q58 60 36 66 Q14 60 14 42 Z" stroke="url(#idleGrad)" stroke-width="2" fill="rgba(201,168,76,0.05)" stroke-dasharray="6 4"/>
+                <circle cx="36" cy="36" r="10" stroke="url(#idleGrad)" stroke-width="1.5" fill="none"/>
+                <path d="M36 26v6M36 46v4M26 36h4M46 36h4" stroke="url(#idleGrad)" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 class="idle-title">Fluent AI Labs Hazır</h3>
+            <p class="idle-desc">Projenizi yazın, modunuzu seçin ve "Analizi Başlat" butonuna tıklayın.</p>
+            <div class="idle-features">
+              <span>🎯 4 perspektif</span>
+              <span>📊 5 skor göstergesi</span>
+              <span>🎨 Görsel üretim</span>
+              <span>⚡ API yok</span>
+            </div>
+          </div>
+
+          <!-- LOADING -->
+          <div class="output-loading" id="outputLoading" hidden>
+            <div class="loading-brain" aria-hidden="true">
+              <div class="brain-ring r1"></div>
+              <div class="brain-ring r2"></div>
+              <div class="brain-ring r3"></div>
+              <div class="brain-core">🧠</div>
+            </div>
+            <div class="loading-steps" id="loadingSteps" aria-live="polite">
+              <div class="load-step" id="ls1">Proje analiz ediliyor...</div>
+              <div class="load-step" id="ls2">Perspektifler oluşturuluyor...</div>
+              <div class="load-step" id="ls3">Skorlar hesaplanıyor...</div>
+              <div class="load-step" id="ls4">Görsel üretiliyor...</div>
+            </div>
+          </div>
+
+          <!-- RESULT -->
+          <div class="output-result" id="outputResult" hidden>
+            <div class="result-header">
+              <div class="result-meta">
+                <span class="result-mode-badge" id="resultModeBadge">✨ Tam Analiz</span>
+                <span class="result-time" id="resultTime"></span>
+              </div>
+              <div class="result-actions">
+                <button class="result-action-btn" id="copyResultBtn" aria-label="Sonucu kopyala">📋 Kopyala</button>
+                <button class="result-action-btn" id="newAnalysisBtn" aria-label="Yeni analiz">🔄 Yenile</button>
+              </div>
+            </div>
+
+            <!-- OUTPUT TABS -->
+            <div class="output-tabs" role="tablist" aria-label="Sonuç sekmeleri">
+              <button class="otab active" id="otab-analysis" role="tab" aria-selected="true"  aria-controls="opanel-analysis">📊 Analiz</button>
+              <button class="otab"        id="otab-scores"   role="tab" aria-selected="false" aria-controls="opanel-scores">📈 Skorlar</button>
+              <button class="otab"        id="otab-image"    role="tab" aria-selected="false" aria-controls="opanel-image">🎨 Görsel</button>
+            </div>
+
+            <!-- ANALYSIS PANEL -->
+            <div class="opanel active" id="opanel-analysis" role="tabpanel" aria-labelledby="otab-analysis">
+              <div class="result-content" id="resultContent" role="article"></div>
+            </div>
+
+            <!-- SCORES PANEL -->
+            <div class="opanel" id="opanel-scores" role="tabpanel" aria-labelledby="otab-scores" hidden>
+              <div class="scores-panel">
+                <p class="scores-intro" id="scoresIntro"></p>
+                <div class="scores-grid" id="scoresGrid">
+                  <!-- Score rings injected by JS -->
+                </div>
+                <div class="scores-verdict" id="scoresVerdict"></div>
+              </div>
+            </div>
+
+            <!-- IMAGE PANEL -->
+            <div class="opanel" id="opanel-image" role="tabpanel" aria-labelledby="otab-image" hidden>
+              <div class="image-panel">
+                <div class="image-preview-wrap">
+                  <canvas id="projectCanvas" width="800" height="450" aria-label="Üretilen proje görseli"></canvas>
+                </div>
+                <div class="image-actions">
+                  <button class="btn-gold" id="downloadImageBtn" style="padding:0.6rem 1.5rem;font-size:0.9rem;">
+                    ⬇️ PNG İndir
+                  </button>
+                  <button class="result-action-btn" id="regenerateImageBtn">🔄 Yeniden Üret</button>
+                  <span class="image-note">800×450 · Fluent AI Labs tarafından üretildi</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PRICING CALCULATOR ═══ -->
+  <section class="pricing-section" id="pricing-calc">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-tag">Fiyat Hesaplayıcı</span>
+        <h2 class="sec-title">Projenizin <span class="gold-text">Maliyetini Keşfedin</span></h2>
+        <p class="sec-sub">Özelliklerinizi seçin, anlık fiyat tahmini alın.</p>
+      </div>
+
+      <div class="pricing-layout">
+        <!-- Features -->
+        <div class="pricing-features">
+          <h3 class="pricing-col-title">🧩 Özellikler</h3>
+          <div class="feature-checks">
+            <label class="feature-check">
+              <input type="checkbox" data-cost="8000" data-time="3" id="feat-backend" checked>
+              <span class="fcheck-box" aria-hidden="true"></span>
+              <span class="fcheck-label">Backend & API</span>
+              <span class="fcheck-price">+₺8.000</span>
+            </label>
+            <label class="feature-check">
+              <input type="checkbox" data-cost="12000" data-time="4" id="feat-mobile">
+              <span class="fcheck-box" aria-hidden="true"></span>
+              <span class="fcheck-label">Mobil Uygulama</span>
+              <span class="fcheck-price">+₺12.000</span>
+            </label>
+            <label class="feature-check">
+              <input type="checkbox" data-cost="15000" data-time="5" id="feat-ai">
+              <span class="fcheck-box" aria-hidden="true"></span>
+              <span class="fcheck-label">AI/ML Entegrasyonu</span>
+              <span class="fcheck-price">+₺15.000</span>
+            </label>
+            <label class="feature-check">
+              <input type="checkbox" data-cost="6000" data-time="2" id="feat-admin" checked>
+              <span class="fcheck-box" aria-hidden="true"></span>
+              <span class="fcheck-label">Admin Paneli</span>
+              <span class="fcheck-price">+₺6.000</span>
+            </label>
+            <label class="feature-check">
+              <input type="checkbox" data-cost="4500" data-time="2" id="feat-analytics">
+              <span class="fcheck-box" aria-hidden="true"></span>
+              <span class="fcheck-label">Analytics & Raporlama</span>
+              <span class="fcheck-price">+₺4.500</span>
+            </label>
+            <label class="feature-check">
+              <input type="checkbox" data-cost="5500" data-time="2" id="feat-payment">
+              <span class="fcheck-box" aria-hidden="true"></span>
+              <span class="fcheck-label">Ödeme Sistemi</span>
+              <span class="fcheck-price">+₺5.500</span>
+            </label>
+            <label class="feature-check">
+              <input type="checkbox" data-cost="7000" data-time="3" id="feat-cms">
+              <span class="fcheck-box" aria-hidden="true"></span>
+              <span class="fcheck-label">İçerik Yönetim (CMS)</span>
+              <span class="fcheck-price">+₺7.000</span>
+            </label>
+            <label class="feature-check">
+              <input type="checkbox" data-cost="9000" data-time="3" id="feat-realtime">
+              <span class="fcheck-box" aria-hidden="true"></span>
+              <span class="fcheck-label">Gerçek Zamanlı (WebSocket)</span>
+              <span class="fcheck-price">+₺9.000</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Scale & Timeline -->
+        <div class="pricing-config">
+          <h3 class="pricing-col-title">⚙️ Ölçek & Zaman</h3>
+          <div class="config-group">
+            <label class="config-label">Proje Ölçeği</label>
+            <div class="scale-radios" role="group" aria-label="Proje ölçeği">
+              <label class="scale-radio">
+                <input type="radio" name="scale" value="mvp" id="scale-mvp" checked>
+                <span class="sradio-box" aria-hidden="true"></span>
+                <div class="sradio-content">
+                  <strong>MVP</strong>
+                  <span>Temel özellikler</span>
+                </div>
+                <span class="sradio-mult">×1.0</span>
+              </label>
+              <label class="scale-radio">
+                <input type="radio" name="scale" value="full" id="scale-full">
+                <span class="sradio-box" aria-hidden="true"></span>
+                <div class="sradio-content">
+                  <strong>Tam Ürün</strong>
+                  <span>Tüm özellikler</span>
+                </div>
+                <span class="sradio-mult">×1.6</span>
+              </label>
+              <label class="scale-radio">
+                <input type="radio" name="scale" value="enterprise" id="scale-enterprise">
+                <span class="sradio-box" aria-hidden="true"></span>
+                <div class="sradio-content">
+                  <strong>Kurumsal</strong>
+                  <span>Enterprise grade</span>
+                </div>
+                <span class="sradio-mult">×2.4</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <label class="config-label" for="timelineRange">
+              Teslimat Süresi: <strong id="timelineVal">3 ay</strong>
+            </label>
+            <input type="range" id="timelineRange" min="1" max="12" value="3" step="1"
+              class="timeline-range" aria-label="Teslimat süresi">
+            <div class="range-labels">
+              <span>1 ay</span><span>6 ay</span><span>12 ay</span>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <label class="config-label">Para Birimi</label>
+            <div class="currency-toggle" role="group" aria-label="Para birimi">
+              <button class="curr-btn active" data-currency="TRY" id="currTRY">₺ TL</button>
+              <button class="curr-btn" data-currency="USD" id="currUSD">$ USD</button>
+              <button class="curr-btn" data-currency="EUR" id="currEUR">€ EUR</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Price Output -->
+        <div class="pricing-output">
+          <h3 class="pricing-col-title">💰 Tahmini Fiyat</h3>
+          <div class="price-display">
+            <div class="price-main">
+              <span class="price-label">Toplam Tahmini</span>
+              <div class="price-value" id="priceValue">₺14.000</div>
+              <div class="price-range" id="priceRange">₺12.600 – ₺15.400 aralığı</div>
+            </div>
+            <div class="price-breakdown">
+              <div class="breakdown-row">
+                <span>⏱️ Tahmini Süre</span>
+                <strong id="breakdownTime">5 hafta</strong>
+              </div>
+              <div class="breakdown-row">
+                <span>👤 Önerilen Ekip</span>
+                <strong id="breakdownTeam">2 kişi</strong>
+              </div>
+              <div class="breakdown-row">
+                <span>📦 Ölçek Çarpanı</span>
+                <strong id="breakdownMult">×1.0</strong>
+              </div>
+            </div>
+            <div class="price-tiers">
+              <div class="tier-row">
+                <span class="tier-dot tier-starter" aria-hidden="true"></span>
+                <span class="tier-name">Starter</span>
+                <span class="tier-price" id="tierStarter">₺10.500</span>
+              </div>
+              <div class="tier-row">
+                <span class="tier-dot tier-growth" aria-hidden="true"></span>
+                <span class="tier-name">Growth</span>
+                <span class="tier-price" id="tierGrowth">₺14.000</span>
+              </div>
+              <div class="tier-row">
+                <span class="tier-dot tier-enterprise" aria-hidden="true"></span>
+                <span class="tier-name">Enterprise</span>
+                <span class="tier-price" id="tierEnterprise">₺33.600</span>
+              </div>
+            </div>
+            <button class="btn-gold" id="getPricingBtn" style="width:100%;padding:0.875rem;margin-top:0.5rem;">
+              💌 Teklif Al
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ COMPARE ═══ -->
+  <section class="compare-section" id="compare">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-tag">Karşılaştırma</span>
+        <h2 class="sec-title">Modlar <span class="gold-text">Neye Göre Farklılaşır?</span></h2>
+      </div>
+      <div class="table-wrap" role="region" aria-label="Mod karşılaştırma" tabindex="0">
+        <table class="compare-table" aria-label="AI modları karşılaştırması">
+          <thead>
+            <tr>
+              <th scope="col">Kriter</th>
+              <th scope="col">🎯 Profesyonel</th>
+              <th scope="col">🔥 Genç</th>
+              <th scope="col">💡 Bütçe Dostu</th>
+              <th scope="col" class="tbl-gold">🚀 Yenilikçi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="td-label">Dil Tonu</td><td>Kurumsal, rafine</td><td>Sade, enerjik</td><td>Pratik, net</td><td class="tbl-gold">Vizyoner, cesur</td></tr>
+            <tr><td class="td-label">Odak Alanı</td><td>ROI & KPI</td><td>Viral & Trend</td><td>Maliyet & Tasarruf</td><td class="tbl-gold">Disruption & 10x</td></tr>
+            <tr><td class="td-label">Risk Yaklaşımı</td><td>Konservatif matris</td><td>Hızlı dene & öğren</td><td>Düşük riskli adımlar</td><td class="tbl-gold">Yüksek risk, yüksek ödül</td></tr>
+            <tr><td class="td-label">Zaman Ufku</td><td>3-5 yıl plan</td><td>3-6 ay sprint</td><td>Hemen şimdi</td><td class="tbl-gold">10 yıllık vizyon</td></tr>
+            <tr><td class="td-label">Hedef Kitle</td><td>Yatırımcılar</td><td>Z kuşağı</td><td>Bootstrapperlar</td><td class="tbl-gold">Erken benimseyenler</td></tr>
+            <tr><td class="td-label">Teknoloji Önerisi</td><td>Kanıtlanmış stack</td><td>Trendy araçlar</td><td>Ücretsiz & açık kaynak</td><td class="tbl-gold">AI-first, cutting-edge</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CTA ═══ -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-box">
+        <div class="cta-glow" aria-hidden="true"></div>
+        <div class="cta-content">
+          <h2 class="cta-title">Projenizi <span class="gold-text">4 Perspektiften</span> Görün</h2>
+          <p class="cta-sub">Fluent AI Labs ile dakikalar içinde skor analizi, görsel ve kapsamlı rapor alın. Ücretsiz.</p>
+          <button class="btn-gold btn-lg" id="ctaStartBtn">🚀 Hemen Başla — Ücretsiz</button>
+        </div>
+        <div class="cta-badges" role="list">
+          <div class="cta-badge" role="listitem">✓ API Yok</div>
+          <div class="cta-badge" role="listitem">✓ Kayıt Gerekmez</div>
+          <div class="cta-badge" role="listitem">✓ Görsel Üretim</div>
+          <div class="cta-badge" role="listitem">✓ Tamamen Ücretsiz</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text-sm">Fluent <span class="gold-text">AI Labs</span></span>
+        <p class="footer-desc">Çok perspektifli yapay zeka proje analiz platformu.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigasyonu">
+        <a href="#platform"     class="footer-link">Platform</a>
+        <a href="#modes"        class="footer-link">AI Modları</a>
+        <a href="#studio"       class="footer-link">Stüdyo</a>
+        <a href="#pricing-calc" class="footer-link">Fiyatlandırma</a>
+        <a href="#compare"      class="footer-link">Karşılaştır</a>
+      </nav>
+      <div class="footer-status">
+        <span class="status-indicator" aria-hidden="true"></span>
+        <span>Tüm sistemler aktif</span>
+      </div>
+    </div>
+    <div class="footer-copy"><p>© 2026 Fluent AI Labs. Tüm hakları saklıdır.</p></div>
+  </footer>
+
+  <!-- Pricing Toast -->
+  <div class="toast" id="toast" role="alert" aria-live="assertive" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
