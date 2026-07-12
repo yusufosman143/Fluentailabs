@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AETHERIS DASH // Cloud Core</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#020206;
+    --bg-panel:#010103;
+    --cyan:#06b6d4;
+    --cyan-soft:rgba(6,182,212,0.15);
+    --boss:#ff6600;
+    --white:#ffffff;
+    --spike:#ff2d95;
+    --portal:#a855f7;
+    --pad:#22ff88;
+    --launch:#ffe600;
+    --text-dim:#7d8a94;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    width:100%;height:100%;
+    background:radial-gradient(ellipse at 50% -10%, #050512 0%, var(--bg-void) 55%, #000 100%);
+    color:var(--white);
+    font-family:'Inter',sans-serif;
+    overflow:hidden;
+    user-select:none;
+  }
+  #app{
+    position:relative;
+    width:100%;height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .screen{
+    position:absolute;inset:0;
+    display:none;
+    align-items:center;justify-content:center;
+    flex-direction:column;
+    animation:fadeIn .45s ease both;
+    padding:20px;
+  }
+  .screen.active{display:flex;}
+  @keyframes fadeIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+
+  .glass-panel{
+    background:rgba(2,2,10,0.55);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(6,182,212,0.18);
+    border-radius:22px;
+    box-shadow:0 0 0 1px rgba(6,182,212,0.04), 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+
+  .brand{
+    font-family:'Orbitron',sans-serif;
+    font-weight:900;
+    letter-spacing:6px;
+    font-size:clamp(28px,6vw,44px);
+    background:linear-gradient(180deg,#fff 0%, #8fe9ff 55%, var(--cyan) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 40px rgba(6,182,212,0.35);
+    margin-bottom:6px;
+  }
+  .brand-sub{
+    font-size:11px;letter-spacing:4px;color:var(--text-dim);text-transform:uppercase;margin-bottom:34px;
+  }
+
+  /* LOGIN */
+  #screen-login .login-card{
+    width:min(400px,92vw);
+    padding:38px 30px 30px;
+    text-align:center;
+  }
+  .field-label{
+    font-size:11px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;text-align:left;margin-bottom:8px;display:block;
+  }
+  input[type="text"]{
+    width:100%;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(6,182,212,0.25);
+    border-radius:14px;
+    padding:14px 16px;
+    color:#fff;
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    outline:none;
+    transition:.2s;
+    margin-bottom:22px;
+  }
+  input[type="text"]:focus{
+    border-color:var(--cyan);
+    box-shadow:0 0 0 3px rgba(6,182,212,0.15), 0 0 18px rgba(6,182,212,0.35);
+  }
+  .btn{
+    appearance:none;border:none;cursor:pointer;
+    font-family:'Orbitron',sans-serif;
+    font-weight:700;
+    letter-spacing:2px;
+    font-size:13px;
+    text-transform:uppercase;
+    padding:15px 22px;
+    border-radius:14px;
+    color:#03080a;
+    background:linear-gradient(135deg,#8fe9ff,var(--cyan) 60%,#0891b2);
+    box-shadow:0 0 24px rgba(6,182,212,0.45), inset 0 1px 0 rgba(255,255,255,0.5);
+    transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    width:100%;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 6px 30px rgba(6,182,212,0.6), inset 0 1px 0 rgba(255,255,255,0.6);}
+  .btn:active{transform:translateY(0px) scale(.98);}
+  .btn:disabled{filter:grayscale(0.6) brightness(.55);cursor:not-allowed;transform:none;box-shadow:none;}
+  .btn-ghost{
+    background:rgba(255,255,255,0.04);
+    color:#dfeff5;
+    box-shadow:0 0 0 1px rgba(6,182,212,0.25) inset;
+  }
+  .btn-ghost:hover{box-shadow:0 0 0 1px rgba(6,182,212,0.5) inset, 0 0 16px rgba(6,182,212,0.25);}
+  .btn-danger{
+    background:linear-gradient(135deg,#ff9a6b,var(--boss) 60%,#c94e00);
+    box-shadow:0 0 24px rgba(255,102,0,0.45), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  .hint-error{color:var(--spike);font-size:12px;letter-spacing:1px;height:16px;margin:-14px 0 12px;text-align:left;}
+
+  /* MENU */
+  #screen-menu .menu-card{
+    width:min(420px,92vw);
+    padding:40px 30px 30px;
+    text-align:center;
+  }
+  .pilot-tag{
+    font-size:12px;color:var(--cyan);letter-spacing:2px;margin-bottom:28px;
+    background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.25);
+    display:inline-block;padding:6px 16px;border-radius:100px;
+  }
+  .menu-stack{display:flex;flex-direction:column;gap:14px;}
+
+  /* HANGAR */
+  #screen-hangar{padding:16px;}
+  .hangar-card{
+    width:min(760px,96vw);
+    max-height:92dvh;
+    padding:26px 26px 22px;
+    display:flex;flex-direction:column;
+  }
+  .hangar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  .qp-pill{
+    font-family:'Orbitron',sans-serif;font-weight:700;font-size:14px;color:var(--launch);
+    background:rgba(255,230,0,0.08);border:1px solid rgba(255,230,0,0.35);
+    padding:8px 16px;border-radius:100px;letter-spacing:1px;
+  }
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .tab-btn{
+    flex:1;min-width:90px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(6,182,212,0.15);
+    color:var(--text-dim);
+    font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    padding:10px 8px;border-radius:12px;cursor:pointer;transition:.2s;
+  }
+  .tab-btn.active{color:#020206;background:linear-gradient(135deg,#8fe9ff,var(--cyan));box-shadow:0 0 16px rgba(6,182,212,0.4);}
+  .skin-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    gap:14px;overflow-y:auto;padding:4px 2px 8px;flex:1;
+  }
+  .skin-card{
+    border-radius:16px;border:1px solid rgba(6,182,212,0.15);
+    background:rgba(255,255,255,0.02);
+    padding:14px 10px 12px;text-align:center;cursor:pointer;transition:.18s;position:relative;
+  }
+  .skin-card:hover{border-color:rgba(6,182,212,0.4);transform:translateY(-2px);}
+  .skin-card.selected{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan), 0 0 18px rgba(6,182,212,0.35);}
+  .skin-swatch{
+    width:52px;height:52px;margin:0 auto 10px;border-radius:12px;
+    background:var(--white);
+  }
+  .skin-name{font-size:12px;font-weight:600;margin-bottom:4px;}
+  .skin-cost{font-size:11px;color:var(--text-dim);}
+  .skin-owned-tag{
+    position:absolute;top:8px;right:8px;font-size:9px;letter-spacing:1px;
+    background:rgba(34,255,136,0.15);color:var(--pad);border:1px solid rgba(34,255,136,0.4);
+    padding:2px 6px;border-radius:100px;
+  }
+  .hangar-footer{margin-top:16px;}
+
+  /* GAME */
+  #screen-game{padding:0;}
+  .game-wrap{
+    width:min(980px,98vw);
+    display:flex;flex-direction:column;gap:10px;
+    padding:12px;
+  }
+  .hud-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 18px;border-radius:16px;
+    font-family:'Orbitron',sans-serif;
+  }
+  .hud-item{display:flex;flex-direction:column;gap:2px;}
+  .hud-label{font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;}
+  .hud-value{font-size:16px;font-weight:700;color:#fff;}
+  .hud-value.form-cube{color:var(--cyan);}
+  .hud-value.form-ship{color:#8fe9ff;}
+  .hud-value.form-ball{color:var(--launch);}
+  .boss-bar-wrap{padding:10px 18px 12px;border-radius:16px;}
+  .boss-bar-label{font-size:10px;letter-spacing:2px;color:var(--boss);text-transform:uppercase;margin-bottom:6px;font-family:'Orbitron',sans-serif;display:flex;justify-content:space-between;}
+  .boss-bar-track{width:100%;height:10px;border-radius:100px;background:rgba(255,102,0,0.08);overflow:hidden;border:1px solid rgba(255,102,0,0.25);}
+  .boss-bar-fill{
+    height:100%;width:100%;border-radius:100px;
+    background:linear-gradient(90deg,#ffb066,var(--boss));
+    box-shadow:0 0 14px rgba(255,102,0,0.7);
+    transition:width .25s ease;
+  }
+  .canvas-holder{
+    position:relative;border-radius:20px;overflow:hidden;
+    border:1px solid rgba(6,182,212,0.18);
+    box-shadow:0 20px 60px rgba(0,0,0,0.7);
+  }
+  #gameCanvas{display:block;width:100%;height:auto;background:#020206;touch-action:none;}
+
+  .overlay{
+    position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(2,2,6,0.72);backdrop-filter:blur(6px);
+  }
+  .overlay.active{display:flex;}
+  .overlay-card{
+    width:min(360px,86%);padding:32px 26px 26px;text-align:center;
+  }
+  .overlay-title{
+    font-family:'Orbitron',sans-serif;font-weight:800;letter-spacing:2px;font-size:22px;margin-bottom:6px;
+  }
+  .overlay-title.win{color:var(--pad);text-shadow:0 0 20px rgba(34,255,136,0.6);}
+  .overlay-title.lose{color:var(--spike);text-shadow:0 0 20px rgba(255,45,149,0.6);}
+  .overlay-score{font-size:13px;color:var(--text-dim);margin-bottom:22px;}
+  .overlay-score b{color:#fff;font-size:20px;font-family:'Orbitron',sans-serif;}
+  .overlay-stack{display:flex;flex-direction:column;gap:10px;}
+
+  .leaderboard-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin:14px 0 4px;text-align:left;}
+  .leaderboard-list li{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 14px;border-radius:12px;background:rgba(255,255,255,0.03);
+    border:1px solid rgba(6,182,212,0.12);font-size:13px;
+  }
+  .leaderboard-list li .rank{color:var(--cyan);font-family:'Orbitron',sans-serif;font-weight:700;margin-right:10px;}
+  .leaderboard-list li .lname{flex:1;}
+  .leaderboard-list li .lscore{font-family:'Orbitron',sans-serif;color:var(--launch);}
+  .lb-empty{font-size:12px;color:var(--text-dim);text-align:center;padding:14px 0;}
+  .lb-loading{font-size:12px;color:var(--text-dim);text-align:center;padding:14px 0;}
+
+  .mobile-controls{
+    display:none;position:absolute;inset:0;z-index:5;
+  }
+  @media (pointer:coarse){
+    .mobile-controls{display:block;}
+  }
+
+  .back-row{display:flex;gap:10px;margin-top:16px;}
+  .back-row .btn{flex:1;}
+
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-thumb{background:rgba(6,182,212,0.3);border-radius:10px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SCREEN 1: LOGIN -->
+  <section id="screen-login" class="screen active">
+    <div class="glass-panel login-card">
+      <div class="brand">AETHERIS DASH</div>
+      <div class="brand-sub">Cloud Core // Pilot Uplink</div>
+      <label class="field-label" for="pilotInput">Pilot Çağrı Adı</label>
+      <input type="text" id="pilotInput" maxlength="16" placeholder="ör. NOVA-7" autocomplete="off">
+      <div class="hint-error" id="loginError"></div>
+      <button class="btn" id="btnLogin">Uplink Başlat</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: MAIN MENU -->
+  <section id="screen-menu" class="screen">
+    <div class="glass-panel menu-card">
+      <div class="brand" style="font-size:26px;">AETHERIS DASH</div>
+      <div class="pilot-tag" id="pilotTag">PILOT: ---</div>
+      <div class="menu-stack">
+        <button class="btn" id="btnStart">Simülasyonu Başlat</button>
+        <button class="btn btn-ghost" id="btnHangar">Kozmetik Hangarı</button>
+        <button class="btn btn-ghost" id="btnScores">Küresel Skorlar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: HANGAR -->
+  <section id="screen-hangar" class="screen">
+    <div class="glass-panel hangar-card">
+      <div class="hangar-top">
+        <div class="brand" style="font-size:18px;margin:0;">KOZMETİK HANGARI</div>
+        <div class="qp-pill" id="qpDisplay">0 QP</div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-form="cube">CUBE</button>
+        <button class="tab-btn" data-form="ship">SHIP</button>
+        <button class="tab-btn" data-form="ball">BALL</button>
+      </div>
+      <div class="skin-grid" id="skinGrid"></div>
+      <div class="hangar-footer">
+        <button class="btn btn-ghost" id="btnHangarBack">Ana Menüye Dön</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: GAME -->
+  <section id="screen-game" class="screen">
+    <div class="game-wrap">
+      <div class="glass-panel hud-bar">
+        <div class="hud-item">
+          <span class="hud-label">Pilot</span>
+          <span class="hud-value" id="hudPilot">---</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Skor</span>
+          <span class="hud-value" id="hudScore">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Form</span>
+          <span class="hud-value form-cube" id="hudForm">CUBE</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Harita</span>
+          <span class="hud-value" id="hudMap">SEKTÖR 1</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">QP</span>
+          <span class="hud-value" id="hudQP">0</span>
+        </div>
+      </div>
+      <div class="glass-panel boss-bar-wrap">
+        <div class="boss-bar-label"><span id="bossNameLabel">BOSS CORE</span><span id="bossPct">100%</span></div>
+        <div class="boss-bar-track"><div class="boss-bar-fill" id="bossFill"></div></div>
+      </div>
+      <div class="canvas-holder">
+        <canvas id="gameCanvas" width="960" height="480"></canvas>
+
+        <div class="overlay" id="overlayGameOver">
+          <div class="glass-panel overlay-card">
+            <div class="overlay-title lose">SİMÜLASYON ÇÖKTÜ</div>
+            <div class="overlay-score">Nihai Skor<br><b id="finalScoreLose">0</b></div>
+            <div class="overlay-stack">
+              <button class="btn btn-danger" id="btnRetryLose">Tekrar Dene</button>
+              <button class="btn btn-ghost" id="btnMenuLose">Ana Menü</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlayVictory">
+          <div class="glass-panel overlay-card">
+            <div class="overlay-title win">BOSS ÇEKİRDEĞİ İMHA EDİLDİ</div>
+            <div class="overlay-score">Nihai Skor<br><b id="finalScoreWin">0</b></div>
+            <div class="overlay-stack">
+              <button class="btn" id="btnRetryWin">Tekrar Oyna</button>
+              <button class="btn btn-ghost" id="btnMenuWin">Ana Menü</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: LEADERBOARD -->
+  <section id="screen-scores" class="screen">
+    <div class="glass-panel login-card" style="width:min(420px,92vw);">
+      <div class="brand" style="font-size:22px;">KÜRESEL SKORLAR</div>
+      <div class="brand-sub">Global Top 5</div>
+      <ul class="leaderboard-list" id="leaderboardList">
+        <li class="lb-loading">Yükleniyor...</li>
+      </ul>
+      <div class="back-row">
+        <button class="btn btn-ghost" id="btnScoresBack">Ana Menüye Dön</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, query, orderByChild, limitToLast, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* ---------------- FIREBASE ---------------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyCa1DVyS30KgRKAWlJT49UjPdYa0X4O-Vo",
+  authDomain: "aetherisdash.firebaseapp.com",
+  databaseURL: "https://aetherisdash-default-rtdb.firebaseio.com/",
+  projectId: "aetherisdash"
+};
+let fbApp = null, db = null, firebaseReady = false;
+try{
+  fbApp = initializeApp(firebaseConfig);
+  db = getDatabase(fbApp);
+  firebaseReady = true;
+}catch(e){
+  console.warn("Firebase init failed", e);
+  firebaseReady = false;
+}
+
+async function pushScore(name, score){
+  if(!firebaseReady) return;
+  try{
+    await push(ref(db, "scores"), { name, highScore: score, ts: Date.now() });
+  }catch(e){ console.warn("pushScore failed", e); }
+}
+
+async function fetchTop5(){
+  const listEl = document.getElementById("leaderboardList");
+  listEl.innerHTML = '<li class="lb-loading">Yükleniyor...</li>';
+  if(!firebaseReady){
+    listEl.innerHTML = '<li class="lb-empty">Bulut bağlantısı yok.</li>';
+    return;
+  }
+  try{
+    const q = query(ref(db, "scores"), orderByChild("highScore"), limitToLast(5));
+    const snap = await get(q);
+    if(!snap.exists()){
+      listEl.innerHTML = '<li class="lb-empty">Henüz skor yok. İlk sen ol!</li>';
+      return;
+    }
+    const rows = [];
+    snap.forEach(child => rows.push(child.val()));
+    rows.sort((a,b) => (b.highScore||0) - (a.highScore||0));
+    listEl.innerHTML = "";
+    rows.forEach((r,i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="rank">#${i+1}</span><span class="lname">${escapeHtml(r.name||"???")}</span><span class="lscore">${Math.floor(r.highScore||0)}</span>`;
+      listEl.appendChild(li);
+    });
+  }catch(e){
+    console.warn("fetchTop5 failed", e);
+    listEl.innerHTML = '<li class="lb-empty">Skorlar alınamadı.</li>';
+  }
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------------- PERSISTENT STATE ---------------- */
+const SKINS = {
+  cube: [
+    { id:"c_default", name:"Kuantum Çekirdek", cost:0,   glow:"#06b6d4", trail:"rgba(6,182,212,0.55)" },
+    { id:"c_inferno",  name:"Plazma İmha",      cost:120, glow:"#ff6600", trail:"rgba(255,102,0,0.55)" },
+    { id:"c_venom",    name:"Zehir Protokol",   cost:120, glow:"#22ff88", trail:"rgba(34,255,136,0.55)" },
+    { id:"c_royal",    name:"Kraliyet Sinyali", cost:180, glow:"#a855f7", trail:"rgba(168,85,247,0.55)" },
+  ],
+  ship: [
+    { id:"s_default", name:"Aether Kanadı",   cost:0,   glow:"#8fe9ff", trail:"rgba(143,233,255,0.55)" },
+    { id:"s_solaris", name:"Solaris Motoru",  cost:120, glow:"#ffe600", trail:"rgba(255,230,0,0.5)" },
+    { id:"s_abyss",   name:"Uçurum Kanadı",   cost:150, glow:"#a855f7", trail:"rgba(168,85,247,0.55)" },
+    { id:"s_aurora",  name:"Aurora Akışı",    cost:180, glow:"#22ff88", trail:"rgba(34,255,136,0.5)" },
+  ],
+  ball: [
+    { id:"b_default", name:"Nötron Küre",     cost:0,   glow:"#ffe600", trail:"rgba(255,230,0,0.5)" },
+    { id:"b_quantum", name:"Kuantum Sıçrama", cost:120, glow:"#06b6d4", trail:"rgba(6,182,212,0.55)" },
+    { id:"b_magma",   name:"Magma Titreşimi", cost:150, glow:"#ff6600", trail:"rgba(255,102,0,0.55)" },
+    { id:"b_nova",    name:"Nova Patlaması",  cost:180, glow:"#ff2d95", trail:"rgba(255,45,149,0.5)" },
+  ]
+};
+
+function loadState(){
+  let raw = null;
+  try{ raw = JSON.parse(localStorage.getItem("aetherisdash_save") || "null"); }catch(e){ raw = null; }
+  const base = {
+    pilotName: "",
+    qp: 0,
+    owned: { cube:["c_default"], ship:["s_default"], ball:["b_default"] },
+    selected: { cube:"c_default", ship:"s_default", ball:"b_default" }
+  };
+  if(!raw) return base;
+  return Object.assign(base, raw, {
+    owned: Object.assign(base.owned, raw.owned || {}),
+    selected: Object.assign(base.selected, raw.selected || {})
+  });
+}
+function saveState(){
+  localStorage.setItem("aetherisdash_save", JSON.stringify({
+    pilotName: S.pilotName, qp: S.qp, owned: S.owned, selected: S.selected
+  }));
+}
+
+const S = loadState();
+
+function getSkin(form, id){
+  return SKINS[form].find(s => s.id === id) || SKINS[form][0];
+}
+
+/* ---------------- SCREEN NAV ---------------- */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* ---------------- LOGIN ---------------- */
+const pilotInput = document.getElementById("pilotInput");
+const loginError = document.getElementById("loginError");
+if(S.pilotName) pilotInput.value = S.pilotName;
+
+document.getElementById("btnLogin").addEventListener("click", () => {
+  const val = pilotInput.value.trim();
+  if(val.length < 2){
+    loginError.textContent = "Çağrı adı en az 2 karakter olmalı.";
+    return;
+  }
+  loginError.textContent = "";
+  S.pilotName = val.slice(0,16);
+  saveState();
+  document.getElementById("pilotTag").textContent = "PILOT: " + S.pilotName.toUpperCase();
+  document.getElementById("hudPilot").textContent = S.pilotName.toUpperCase();
+  showScreen("screen-menu");
+});
+pilotInput.addEventListener("keydown", e => { if(e.key === "Enter") document.getElementById("btnLogin").click(); });
+
+/* ---------------- MENU ---------------- */
+document.getElementById("btnStart").addEventListener("click", () => {
+  showScreen("screen-game");
+  startGame();
+});
+document.getElementById("btnHangar").addEventListener("click", () => {
+  renderHangar("cube");
+  showScreen("screen-hangar");
+});
+document.getElementById("btnScores").addEventListener("click", () => {
+  showScreen("screen-scores");
+  fetchTop5();
+});
+document.getElementById("btnScoresBack").addEventListener("click", () => showScreen("screen-menu"));
+
+/* ---------------- HANGAR ---------------- */
+let currentHangarForm = "cube";
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentHangarForm = btn.dataset.form;
+    renderHangar(currentHangarForm);
+  });
+});
+document.getElementById("btnHangarBack").addEventListener("click", () => showScreen("screen-menu"));
+
+function renderHangar(form){
+  currentHangarForm = form;
+  document.getElementById("qpDisplay").textContent = S.qp + " QP";
+  const grid = document.getElementById("skinGrid");
+  grid.innerHTML = "";
+  SKINS[form].forEach(skin => {
+    const owned = S.owned[form].includes(skin.id);
+    const selected = S.selected[form] === skin.id;
+    const card = document.createElement("div");
+    card.className = "skin-card" + (selected ? " selected" : "");
+    card.innerHTML = `
+      ${owned ? '<div class="skin-owned-tag">SAHİP</div>' : ""}
+      <div class="skin-swatch" style="box-shadow:0 0 18px ${skin.glow}, 0 0 4px ${skin.glow} inset; border:1px solid ${skin.glow}66;"></div>
+      <div class="skin-name">${skin.name}</div>
+      <div class="skin-cost">${owned ? (selected ? "Seçili" : "Seç") : skin.cost + " QP"}</div>
+    `;
+    card.addEventListener("click", () => {
+      if(owned){
+        S.selected[form] = skin.id;
+        saveState();
+        renderHangar(form);
+      }else{
+        if(S.qp >= skin.cost){
+          S.qp -= skin.cost;
+          S.owned[form].push(skin.id);
+          S.selected[form] = skin.id;
+          saveState();
+          renderHangar(form);
+        }
+      }
+    });
+    grid.appendChild(card);
+  });
+}
+
+/* ---------------- GAME ENGINE ---------------- */
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const CW = canvas.width, CH = canvas.height;
+const GROUND_Y = CH - 70;
+const CEIL_Y = 60;
+
+const GRAVITY = 0.58;
+const JUMP_VEL = -11.6;
+const SHIP_THRUST = 0.42;
+const SHIP_FALL = 0.30;
+const SHIP_MAX_V = 6.2;
+const BALL_GRAV = 0.50;
+const BALL_MAX_V = 9;
+
+/* ---- WORLDS / THEMES / BOSSES ---- */
+const LEVELS = [
+  {
+    id: "cyber",
+    mapName: "Kuantum Sektör",
+    bossName: "Sentinel Prime",
+    bgTop: "#050512", bgBottom: "#000002",
+    gridColor: "rgba(6,182,212,0.06)",
+    groundColor: "rgba(6,182,212,0.4)",
+    bossColor: "#ff6600",
+    bossHp: 100,
+    projectileType: "orb",
+    shotBase: 300, shotVar: 160,
+    scoreBonus: 500
+  },
+  {
+    id: "lava",
+    mapName: "Magma Derinliği",
+    bossName: "Cehennem Nüve",
+    bgTop: "#210900", bgBottom: "#050000",
+    gridColor: "rgba(255,90,0,0.07)",
+    groundColor: "rgba(255,90,0,0.5)",
+    bossColor: "#ff3300",
+    bossHp: 150,
+    projectileType: "fireball",
+    shotBase: 260, shotVar: 140,
+    scoreBonus: 800
+  },
+  {
+    id: "acid",
+    mapName: "Asit Bataklığı",
+    bossName: "Toksin Efendisi",
+    bgTop: "#0c1a00", bgBottom: "#020600",
+    gridColor: "rgba(163,255,18,0.07)",
+    groundColor: "rgba(163,255,18,0.5)",
+    bossColor: "#a3ff12",
+    bossHp: 190,
+    projectileType: "acid",
+    shotBase: 230, shotVar: 130,
+    scoreBonus: 1200
+  }
+];
+
+let game = null;
+
+function freshGame(){
+  const lvl = LEVELS[0];
+  return {
+    running: false,
+    holding: false,
+    speed: 4.4,
+    baseSpeed: 4.4,
+    distance: 0,
+    score: 0,
+    frame: 0,
+    levelIndex: 0,
+    bossHP: lvl.bossHp,
+    bossMaxHP: lvl.bossHp,
+    bonusScore: 0,
+    awaitingPortal: false,
+    banner: null,
+    obstacles: [],
+    projectiles: [],
+    particles: [],
+    hazardZones: [],
+    nextSpawnAt: 260,
+    nextBossShotAt: 130,
+    gridOffset: 0,
+    player: {
+      mode: "cube",     // cube | ship | ball
+      x: 190,
+      y: GROUND_Y - 34,
+      w: 34, h: 34,
+      vy: 0,
+      angle: 0,
+      grounded: true,
+      gravDir: 1,       // for ball mode: 1 = normal, -1 = flipped
+      dead: false
+    }
+  };
+}
+
+function startGame(){
+  game = freshGame();
+  game.running = true;
+  document.getElementById("overlayGameOver").classList.remove("active");
+  document.getElementById("overlayVictory").classList.remove("active");
+  document.getElementById("hudPilot").textContent = (S.pilotName || "PILOT").toUpperCase();
+  document.getElementById("hudQP").textContent = S.qp;
+  updateBossBar();
+  updateFormHud();
+  updateMapHud();
+  showLevelBanner(LEVELS[0].mapName + " — " + LEVELS[0].bossName);
+  requestAnimationFrame(loop);
+}
+
+function updateBossBar(){
+  const pct = Math.max(0, Math.round((game.bossHP / game.bossMaxHP) * 100));
+  document.getElementById("bossFill").style.width = pct + "%";
+  document.getElementById("bossPct").textContent = pct + "%";
+}
+function updateFormHud(){
+  const el = document.getElementById("hudForm");
+  el.textContent = game.player.mode.toUpperCase();
+  el.className = "hud-value form-" + game.player.mode;
+}
+function updateMapHud(){
+  const lvl = LEVELS[game.levelIndex];
+  document.getElementById("hudMap").textContent = lvl.mapName.toUpperCase();
+  document.getElementById("bossNameLabel").textContent = lvl.bossName.toUpperCase();
+}
+function showLevelBanner(text){
+  game.banner = { text, life: 170, maxLife: 170 };
+}
+
+/* ---- INPUT ---- */
+function pressStart(){
+  if(!game || !game.running || game.player.dead) return;
+  const p = game.player;
+  game.holding = true;
+  if(p.mode === "cube"){
+    if(p.grounded){
+      p.vy = JUMP_VEL;
+      p.grounded = false;
+    }
+  }else if(p.mode === "ball"){
+    p.gravDir *= -1;
+    p.vy = 0;
+    p.grounded = false;
+  }
+  // ship: handled continuously via game.holding in update loop
+}
+function pressEnd(){
+  game && (game.holding = false);
+}
+
+window.addEventListener("keydown", e => {
+  if(e.code === "Space"){
+    e.preventDefault();
+    if(!e.repeat) pressStart();
+  }
+});
+window.addEventListener("keyup", e => {
+  if(e.code === "Space"){ e.preventDefault(); pressEnd(); }
+});
+canvas.addEventListener("mousedown", () => pressStart());
+window.addEventListener("mouseup", () => pressEnd());
+canvas.addEventListener("touchstart", e => { e.preventDefault(); pressStart(); }, {passive:false});
+canvas.addEventListener("touchend", e => { e.preventDefault(); pressEnd(); }, {passive:false});
+
+/* ---- OBSTACLE / SPAWN SYSTEM ---- */
+function spawnObstacle(){
+  if(game.awaitingPortal) return;
+  const roll = Math.random();
+  const spawnX = CW + 60;
+  if(roll < 0.30){
+    // spikes cluster
+    const count = 1 + Math.floor(Math.random()*2);
+    for(let i=0;i<count;i++){
+      game.obstacles.push({
+        type:"spike", x: spawnX + i*36, y: GROUND_Y, size: 30
+      });
+    }
+  }else if(roll < 0.46){
+    // ceiling spikes
+    const count = 1 + Math.floor(Math.random()*2);
+    for(let i=0;i<count;i++){
+      game.obstacles.push({
+        type:"spikeTop", x: spawnX + i*36, y: CEIL_Y, size: 30
+      });
+    }
+  }else if(roll < 0.62){
+    const forms = ["cube","ship","ball"].filter(f => f !== game.player.mode);
+    const target = forms[Math.floor(Math.random()*forms.length)];
+    game.obstacles.push({
+      type:"portal", x: spawnX, y: (CEIL_Y+GROUND_Y)/2, w: 26, h: GROUND_Y-CEIL_Y, target
+    });
+  }else if(roll < 0.80){
+    game.obstacles.push({
+      type:"pad", x: spawnX, y: GROUND_Y-16, w: 44, h: 16
+    });
+  }else{
+    game.obstacles.push({
+      type:"launch", x: spawnX, y: GROUND_Y-14, w: 50, h: 14
+    });
+  }
+}
+
+function spawnBossProjectile(){
+  const lvl = LEVELS[game.levelIndex];
+  const bossX = CW - 70, bossY = 90;
+  const pc = playerCenter();
+
+  if(lvl.projectileType === "orb"){
+    // Sentinel Prime: tek, hedefe kilitlenen plazma küresi
+    const dx = pc.x - bossX, dy = pc.y - bossY;
+    const dist = Math.max(1, Math.hypot(dx,dy));
+    const spd = 5.4;
+    game.projectiles.push({
+      kind:"orb", x: bossX, y: bossY, vx:(dx/dist)*spd, vy:(dy/dist)*spd, gravity:0, r: 9
+    });
+  }else if(lvl.projectileType === "fireball"){
+    // Cehennem Nüve: 3'lü yayılan, yerçekimiyle düşen ateş topu yağmuru
+    const dx = pc.x - bossX, dy = pc.y - bossY;
+    const baseAngle = Math.atan2(dy, dx);
+    const spd = 5.2;
+    [-0.32, 0, 0.32].forEach(off => {
+      const a = baseAngle + off;
+      game.projectiles.push({
+        kind:"fireball", x: bossX, y: bossY,
+        vx: Math.cos(a)*spd, vy: Math.sin(a)*spd, gravity: 0.15, r: 10
+      });
+    });
+  }else if(lvl.projectileType === "acid"){
+    // Toksin Efendisi: ya doğrudan hızlı asit gülleси, ya da yere düşüp gölet bırakan lobbed glob
+    if(Math.random() < 0.55){
+      const targetX = Math.min(CW-40, Math.max(220, game.player.x + 60 + Math.random()*140));
+      const targetY = GROUND_Y;
+      const t = 46;
+      const gravity = 0.17;
+      const vx = (targetX - bossX) / t;
+      const vy = (targetY - bossY) / t - 0.5*gravity*t;
+      game.projectiles.push({
+        kind:"acidLob", x: bossX, y: bossY, vx, vy, gravity, r: 11
+      });
+    }else{
+      const dx = pc.x - bossX, dy = pc.y - bossY;
+      const dist = Math.max(1, Math.hypot(dx,dy));
+      const spd = 6.4;
+      game.projectiles.push({
+        kind:"acidBolt", x: bossX, y: bossY, vx:(dx/dist)*spd, vy:(dy/dist)*spd, gravity:0, r: 7
+      });
+    }
+  }
+}
+
+function spawnParticles(x,y,color,n){
+  for(let i=0;i<n;i++){
+    game.particles.push({
+      x, y, vx:(Math.random()-0.5)*5, vy:(Math.random()-0.5)*5,
+      life: 26+Math.random()*10, maxLife: 36, color
+    });
+  }
+}
+
+/* ---- COLLISION ---- */
+function circleRectCollide(cx, cy, cr, rx, ry, rw, rh){
+  const closestX = Math.max(rx-rw/2, Math.min(cx, rx+rw/2));
+  const closestY = Math.max(ry-rh/2, Math.min(cy, ry+rh/2));
+  const dx = cx-closestX, dy = cy-closestY;
+  return (dx*dx+dy*dy) < (cr*cr);
+}
+
+function playerCenter(){
+  const p = game.player;
+  return { x: p.x + p.w/2, y: p.y + p.h/2, r: p.w*0.34 };
+}
+
+/* ---- UPDATE ---- */
+function update(){
+  const p = game.player;
+  game.frame++;
+  game.distance += game.speed;
+  game.score = game.distance * 0.1;
+  const dmgRatio = 1 - (game.bossHP / game.bossMaxHP); // 0 = boss tam sağlıklı, 1 = boss yenildi
+  const dmgRamp = dmgRatio * 5.4;               // boss hasar aldıkça hız artışı
+  const microDrift = Math.min(game.distance * 0.00006, 1.0); // çok hafif zamana bağlı sürüklenme
+  game.speed = Math.min(game.baseSpeed + dmgRamp + microDrift, 12.5);
+  game.gridOffset = (game.gridOffset + game.speed*0.5) % 48;
+
+  // physics per mode
+  if(p.mode === "cube"){
+    p.vy += GRAVITY;
+    p.y += p.vy;
+    if(p.y >= GROUND_Y - p.h){
+      p.y = GROUND_Y - p.h;
+      p.vy = 0;
+      p.grounded = true;
+      p.angle = Math.round(p.angle/90)*90;
+    }else{
+      p.grounded = false;
+      p.angle += 8.5;
+    }
+  }else if(p.mode === "ship"){
+    if(game.holding){
+      p.vy -= SHIP_THRUST;
+      if(p.vy < -SHIP_MAX_V) p.vy = -SHIP_MAX_V;
+    }else{
+      p.vy += SHIP_FALL;
+      if(p.vy > SHIP_MAX_V) p.vy = SHIP_MAX_V;
+    }
+    p.y += p.vy;
+    p.angle = Math.max(-22, Math.min(22, p.vy*3.2));
+    if(p.y < CEIL_Y){ p.y = CEIL_Y; p.vy = 0; }
+    if(p.y > GROUND_Y - p.h){ p.y = GROUND_Y - p.h; p.vy = 0; }
+  }else if(p.mode === "ball"){
+    p.vy += BALL_GRAV * p.gravDir;
+    if(Math.abs(p.vy) > BALL_MAX_V) p.vy = BALL_MAX_V * Math.sign(p.vy);
+    p.y += p.vy;
+    p.angle += p.gravDir * 9;
+    if(p.y >= GROUND_Y - p.h){ p.y = GROUND_Y - p.h; p.vy=0; p.grounded=true; }
+    else if(p.y <= CEIL_Y){ p.y = CEIL_Y; p.vy=0; p.grounded=true; }
+    else{ p.grounded = false; }
+  }
+
+  // spawn
+  if(game.distance >= game.nextSpawnAt){
+    spawnObstacle();
+    game.nextSpawnAt = game.distance + 210 + Math.random()*140;
+  }
+  if(game.distance >= game.nextBossShotAt && game.bossHP > 0){
+    spawnBossProjectile();
+    game.nextBossShotAt = game.distance + 300 + Math.random()*160;
+  }
+
+  // move + collide obstacles
+  const pc = playerCenter();
+  for(let i = game.obstacles.length-1; i>=0; i--){
+    const o = game.obstacles[i];
+    o.x -= game.speed;
+    if(o.x < -80){ game.obstacles.splice(i,1); continue; }
+
+    if(o.type === "spike"){
+      const hit = circleRectCollide(pc.x,pc.y,pc.r-2, o.x, o.y-o.size*0.42, o.size*0.62, o.size*0.72);
+      if(hit) return killPlayer();
+    }else if(o.type === "spikeTop"){
+      const hit = circleRectCollide(pc.x,pc.y,pc.r-2, o.x, o.y+o.size*0.42, o.size*0.62, o.size*0.72);
+      if(hit) return killPlayer();
+    }else if(o.type === "portal"){
+      if(!o.used && circleRectCollide(pc.x,pc.y,pc.r+4, o.x, o.y, o.w, o.h)){
+        o.used = true;
+        p.mode = o.target;
+        p.vy = 0;
+        p.gravDir = 1;
+        updateFormHud();
+        spawnParticles(pc.x,pc.y,"#a855f7",14);
+      }
+    }else if(o.type === "pad"){
+      if(!o.used && game.bossHP > 0 && circleRectCollide(pc.x,pc.y,pc.r+3, o.x, o.y, o.w, o.h)){
+        o.used = true;
+        const lvl = LEVELS[game.levelIndex];
+        const dmg = Math.max(6, Math.round(lvl.bossHp/12));
+        game.bossHP = Math.max(0, game.bossHP - dmg);
+        S.qp += 10 + game.levelIndex*5;
+        saveState();
+        document.getElementById("hudQP").textContent = S.qp;
+        updateBossBar();
+        spawnParticles(pc.x,pc.y,"#22ff88",16);
+        if(game.bossHP <= 0) return handleBossDefeat();
+      }
+    }else if(o.type === "launch"){
+      if(!o.used && circleRectCollide(pc.x,pc.y,pc.r+3, o.x, o.y, o.w, o.h)){
+        o.used = true;
+        p.vy = p.mode === "ship" ? -SHIP_MAX_V*1.4 : -15.5;
+        p.grounded = false;
+        spawnParticles(pc.x,pc.y,"#ffe600",14);
+      }
+    }else if(o.type === "levelPortal"){
+      if(!o.used && circleRectCollide(pc.x,pc.y,pc.r+6, o.x, o.y, o.w, o.h)){
+        o.used = true;
+        goToNextLevel();
+        return;
+      }
+    }
+  }
+
+  // projectiles
+  for(let i = game.projectiles.length-1; i>=0; i--){
+    const pr = game.projectiles[i];
+    pr.vy += (pr.gravity || 0);
+    pr.x += pr.vx; pr.y += pr.vy;
+
+    if(pr.kind === "acidLob" && pr.y >= GROUND_Y - 4){
+      // yere çarpıp asit göleti bırakır
+      game.hazardZones.push({ x: pr.x, y: GROUND_Y-7, w: 72, h: 16, life: 130, maxLife: 130 });
+      spawnParticles(pr.x, GROUND_Y, "#a3ff12", 10);
+      game.projectiles.splice(i,1);
+      continue;
+    }
+
+    const dx = pr.x-pc.x, dy = pr.y-pc.y;
+    if(Math.hypot(dx,dy) < pr.r + pc.r - 2) return killPlayer();
+    if(pr.x < -40 || pr.x > CW+40 || pr.y < -40 || pr.y > CH+40) game.projectiles.splice(i,1);
+  }
+
+  // acid hazard pools
+  for(let i=game.hazardZones.length-1;i>=0;i--){
+    const hz = game.hazardZones[i];
+    hz.life--;
+    if(hz.life <= 0){ game.hazardZones.splice(i,1); continue; }
+    if(circleRectCollide(pc.x,pc.y,pc.r-2, hz.x, hz.y, hz.w, hz.h)) return killPlayer();
+  }
+
+  // particles
+  for(let i=game.particles.length-1;i>=0;i--){
+    const pt = game.particles[i];
+    pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.12; pt.life--;
+    if(pt.life <= 0) game.particles.splice(i,1);
+  }
+
+  // level banner fade
+  if(game.banner){
+    game.banner.life--;
+    if(game.banner.life <= 0) game.banner = null;
+  }
+
+  // hud
+  document.getElementById("hudScore").textContent = Math.floor(game.score);
+}
+
+function handleBossDefeat(){
+  const lvl = LEVELS[game.levelIndex];
+  game.bonusScore += lvl.scoreBonus;
+  game.obstacles = [];
+  game.projectiles = [];
+  game.hazardZones = [];
+  if(game.levelIndex >= LEVELS.length - 1){
+    return winGame();
+  }
+  game.awaitingPortal = true;
+  game.obstacles.push({
+    type:"levelPortal", x: CW + 160, y:(CEIL_Y+GROUND_Y)/2, w: 70, h: GROUND_Y-CEIL_Y
+  });
+  showLevelBanner(lvl.bossName + " ÇEKİRDEĞİ İMHA EDİLDİ! Portala gir →");
+}
+
+function goToNextLevel(){
+  game.levelIndex++;
+  const lvl = LEVELS[game.levelIndex];
+  game.bossHP = lvl.bossHp;
+  game.bossMaxHP = lvl.bossHp;
+  game.awaitingPortal = false;
+  game.obstacles = [];
+  game.projectiles = [];
+  game.hazardZones = [];
+  game.nextSpawnAt = game.distance + 220;
+  game.nextBossShotAt = game.distance + 220;
+  game.baseSpeed = Math.min(game.baseSpeed + 0.5, 7.4);
+  updateBossBar();
+  updateMapHud();
+  showLevelBanner(lvl.mapName + " — " + lvl.bossName);
+  const pc = playerCenter();
+  spawnParticles(pc.x, pc.y, lvl.bossColor, 24);
+}
+
+function killPlayer(){
+  game.player.dead = true;
+  game.running = false;
+  const finalScore = Math.floor(game.score) + game.bonusScore;
+  document.getElementById("finalScoreLose").textContent = finalScore;
+  document.getElementById("overlayGameOver").classList.add("active");
+  pushScore(S.pilotName || "PILOT", finalScore);
+}
+function winGame(){
+  game.running = false;
+  const finalScore = Math.floor(game.score) + game.bonusScore;
+  document.getElementById("finalScoreWin").textContent = finalScore;
+  document.getElementById("overlayVictory").classList.add("active");
+  pushScore(S.pilotName || "PILOT", finalScore);
+}
+
+/* ---- DRAW ---- */
+function drawGrid(){
+  const lvl = LEVELS[game.levelIndex];
+  const g = ctx.createLinearGradient(0,0,0,CH);
+  g.addColorStop(0, lvl.bgTop);
+  g.addColorStop(1, lvl.bgBottom);
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,CW,CH);
+  ctx.strokeStyle = lvl.gridColor;
+  ctx.lineWidth = 1;
+  for(let x = -48; x < CW+48; x += 48){
+    const gx = x - game.gridOffset;
+    ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,CH); ctx.stroke();
+  }
+  for(let y = 0; y < CH; y += 48){
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(CW,y); ctx.stroke();
+  }
+  // ground & ceiling lines
+  ctx.strokeStyle = lvl.groundColor;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0,GROUND_Y); ctx.lineTo(CW,GROUND_Y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,CEIL_Y); ctx.lineTo(CW,CEIL_Y); ctx.stroke();
+}
+
+function drawBoss(){
+  const lvl = LEVELS[game.levelIndex];
+  const bx = CW-70, by = 90;
+  ctx.save();
+  ctx.shadowColor = lvl.bossColor;
+  ctx.shadowBlur = 28;
+  ctx.fillStyle = lvl.bossColor;
+
+  if(lvl.id === "cyber"){
+    // Sentinel Prime: dönen çekirdek yıldızı
+    ctx.beginPath();
+    const spikes = 8, outerR = 34, innerR = 18;
+    for(let i=0;i<spikes*2;i++){
+      const r = i%2===0 ? outerR : innerR;
+      const a = (Math.PI/spikes)*i + game.frame*0.01;
+      const x = bx + Math.cos(a)*r, y = by + Math.sin(a)*r;
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }else if(lvl.id === "lava"){
+    // Cehennem Nüve: titreşen alev silueti
+    ctx.beginPath();
+    const spikes = 10, baseR = 30;
+    for(let i=0;i<=spikes;i++){
+      const a = (Math.PI*2/spikes)*i;
+      const flick = Math.sin(game.frame*0.25 + i*1.7) * 9;
+      const r = baseR + flick + (i%2===0 ? 10 : 0);
+      const x = bx + Math.cos(a)*r, y = by + Math.sin(a)*(r*1.15);
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.arc(bx, by, 16 + Math.sin(game.frame*0.3)*3, 0, Math.PI*2);
+    ctx.fillStyle = "#ffcc66";
+    ctx.fill();
+  }else if(lvl.id === "acid"){
+    // Toksin Efendisi: damlayan asit kütlesi
+    ctx.beginPath();
+    const pts = 14, baseR = 32;
+    for(let i=0;i<=pts;i++){
+      const a = (Math.PI*2/pts)*i;
+      const wob = Math.sin(game.frame*0.05 + a*3) * 6;
+      const r = baseR + wob;
+      const x = bx + Math.cos(a)*r, y = by + Math.sin(a)*r;
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    // damlalar
+    for(let i=0;i<3;i++){
+      const dripX = bx - 18 + i*18;
+      const dripLen = 10 + Math.sin(game.frame*0.1 + i)*6;
+      ctx.beginPath();
+      ctx.moveTo(dripX-4, by+28);
+      ctx.lineTo(dripX+4, by+28);
+      ctx.lineTo(dripX, by+28+Math.max(4,dripLen));
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawPlayer(){
+  const p = game.player;
+  const skin = getSkin(p.mode, S.selected[p.mode]);
+  const cx = p.x + p.w/2, cy = p.y + p.h/2;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(p.angle * Math.PI/180);
+  ctx.shadowColor = skin.glow;
+  ctx.shadowBlur = 22;
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = skin.glow;
+  ctx.lineWidth = 2.5;
+
+  if(p.mode === "cube"){
+    const s = p.w*0.86;
+    ctx.beginPath();
+    roundRectPath(-s/2,-s/2,s,s,7);
+    ctx.fill();
+    ctx.stroke();
+  }else if(p.mode === "ball"){
+    ctx.beginPath();
+    ctx.arc(0,0,p.w*0.46,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+  }else if(p.mode === "ship"){
+    const w=p.w*0.95, h=p.h*0.62;
+    ctx.beginPath();
+    ctx.moveTo(w/2,0);
+    ctx.lineTo(-w/2, -h/2);
+    ctx.lineTo(-w/3, 0);
+    ctx.lineTo(-w/2, h/2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // trail
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = skin.trail;
+  ctx.shadowColor = skin.glow;
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.arc(cx-p.w*0.7, cy, p.w*0.22, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function roundRectPath(x,y,w,h,r){
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function drawObstacles(){
+  for(const o of game.obstacles){
+    if(o.type === "spike"){
+      ctx.save();
+      ctx.shadowColor = "#ff2d95"; ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ff2d95";
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y);
+      ctx.lineTo(o.x - o.size/2, o.y - o.size);
+      ctx.lineTo(o.x + o.size/2, o.y - o.size);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }else if(o.type === "spikeTop"){
+      ctx.save();
+      ctx.shadowColor = "#ff2d95"; ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ff2d95";
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y);
+      ctx.lineTo(o.x - o.size/2, o.y + o.size);
+      ctx.lineTo(o.x + o.size/2, o.y + o.size);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }else if(o.type === "portal"){
+      ctx.save();
+      ctx.shadowColor = "#a855f7"; ctx.shadowBlur = 24;
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 4;
+      ctx.globalAlpha = 0.9;
+      ctx.strokeRect(o.x-o.w/2, o.y-o.h/2, o.w, o.h);
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = "#a855f7";
+      ctx.fillRect(o.x-o.w/2, o.y-o.h/2, o.w, o.h);
+      ctx.restore();
+    }else if(o.type === "pad"){
+      ctx.save();
+      ctx.shadowColor = "#22ff88"; ctx.shadowBlur = 18;
+      ctx.fillStyle = "#22ff88";
+      roundRectFill(o.x-o.w/2, o.y-o.h/2, o.w, o.h, 6);
+      ctx.restore();
+    }else if(o.type === "launch"){
+      ctx.save();
+      ctx.shadowColor = "#ffe600"; ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ffe600";
+      ctx.beginPath();
+      ctx.moveTo(o.x-o.w/2, o.y+o.h/2);
+      ctx.lineTo(o.x+o.w/2, o.y+o.h/2);
+      ctx.lineTo(o.x+o.w/2, o.y-o.h/2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }else if(o.type === "levelPortal"){
+      ctx.save();
+      const pulse = 0.75 + Math.sin(game.frame*0.15)*0.25;
+      ctx.shadowColor = "#ffffff"; ctx.shadowBlur = 34;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 5;
+      ctx.globalAlpha = pulse;
+      ctx.strokeRect(o.x-o.w/2, o.y-o.h/2, o.w, o.h);
+      ctx.strokeStyle = "#06b6d4";
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.8;
+      ctx.strokeRect(o.x-o.w/2+8, o.y-o.h/2+8, o.w-16, o.h-16);
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = "#8fe9ff";
+      ctx.fillRect(o.x-o.w/2, o.y-o.h/2, o.w, o.h);
+      ctx.restore();
+    }
+  }
+}
+function roundRectFill(x,y,w,h,r){
+  ctx.beginPath();
+  roundRectPath(x,y,w,h,r);
+  ctx.fill();
+}
+
+function drawProjectiles(){
+  for(const pr of game.projectiles){
+    ctx.save();
+    if(pr.kind === "orb"){
+      ctx.shadowColor = "#ff6600"; ctx.shadowBlur = 20;
+      ctx.fillStyle = "#ff6600";
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI*2);
+      ctx.fill();
+    }else if(pr.kind === "fireball"){
+      ctx.shadowColor = "#ff3300"; ctx.shadowBlur = 24;
+      ctx.fillStyle = "#ffcc66";
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.r*0.6, 0, Math.PI*2);
+      ctx.fill();
+      ctx.globalAlpha = 0.7;
+      ctx.fillStyle = "#ff3300";
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI*2);
+      ctx.fill();
+      // alev kuyruğu
+      ctx.globalAlpha = 0.4;
+      ctx.beginPath();
+      ctx.arc(pr.x - pr.vx*1.4, pr.y - pr.vy*1.4, pr.r*0.6, 0, Math.PI*2);
+      ctx.fill();
+    }else if(pr.kind === "acidBolt"){
+      ctx.shadowColor = "#a3ff12"; ctx.shadowBlur = 18;
+      ctx.fillStyle = "#a3ff12";
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI*2);
+      ctx.fill();
+    }else if(pr.kind === "acidLob"){
+      ctx.shadowColor = "#7cd60a"; ctx.shadowBlur = 20;
+      ctx.fillStyle = "#a3ff12";
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI*2);
+      ctx.fill();
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.arc(pr.x - pr.vx*1.1, pr.y - pr.vy*1.1, pr.r*0.5, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawHazardZones(){
+  for(const hz of game.hazardZones){
+    ctx.save();
+    const pulse = 0.5 + Math.sin(game.frame*0.2 + hz.x)*0.25;
+    ctx.globalAlpha = Math.min(1, hz.life/30) * (0.5+pulse*0.5);
+    ctx.shadowColor = "#a3ff12"; ctx.shadowBlur = 20;
+    ctx.fillStyle = "#7cd60a";
+    roundRectFill(hz.x-hz.w/2, hz.y-hz.h/2, hz.w, hz.h, 6);
+    ctx.restore();
+  }
+}
+
+function drawParticles(){
+  for(const pt of game.particles){
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, pt.life/pt.maxLife);
+    ctx.fillStyle = pt.color;
+    ctx.shadowColor = pt.color; ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawBanner(){
+  if(!game.banner) return;
+  const alpha = Math.min(1, game.banner.life/40, (game.banner.maxLife-game.banner.life)/20 + 0.4);
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.textAlign = "center";
+  ctx.font = "700 20px Orbitron, sans-serif";
+  ctx.shadowColor = "#06b6d4"; ctx.shadowBlur = 16;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(game.banner.text, CW/2, 150);
+  ctx.restore();
+}
+
+function draw(){
+  drawGrid();
+  drawBoss();
+  drawObstacles();
+  drawHazardZones();
+  drawProjectiles();
+  drawParticles();
+  drawPlayer();
+  drawBanner();
+}
+
+function loop(){
+  if(!game) return;
+  if(game.running){
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }else{
+    draw();
+  }
+}
+
+/* ---- OVERLAY BUTTONS ---- */
+document.getElementById("btnRetryLose").addEventListener("click", () => startGame());
+document.getElementById("btnRetryWin").addEventListener("click", () => startGame());
+document.getElementById("btnMenuLose").addEventListener("click", () => showScreen("screen-menu"));
+document.getElementById("btnMenuWin").addEventListener("click", () => showScreen("screen-menu"));
+
+/* ---- INIT ---- */
+if(S.pilotName){
+  document.getElementById("pilotTag").textContent = "PILOT: " + S.pilotName.toUpperCase();
+  document.getElementById("hudPilot").textContent = S.pilotName.toUpperCase();
+}
+</script>
+</body>
+</html>
